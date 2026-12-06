@@ -262,5 +262,102 @@
       "idempotentHint": true,
       "openWorldHint": false
     }
+  },
+  {
+    "name": "eif_workspace_status",
+    "description": "Inspect registered D-18 workspace projects, branches, worktrees and cleanliness.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "include_detached": {
+          "type": "boolean",
+          "default": false
+        },
+        "project": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "eif_recent_session_reports",
+    "description": "Digest recent .session-context reports and checkpoints within bounded time and item limits.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "enum": [
+            "instance",
+            "workspace"
+          ],
+          "default": "instance"
+        },
+        "project": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 90,
+          "default": 3
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "default": 10
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "eif_packet_admission",
+    "description": "Evaluate sequential packet admission, active handoff and permitted worktree state.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "packet": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "session": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "target_worktree": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        }
+      },
+      "required": [
+        "packet"
+      ],
+      "additionalProperties": false
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    }
   }
 ]

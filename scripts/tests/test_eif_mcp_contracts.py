@@ -27,7 +27,7 @@ def main() -> int:
         print(f"{'PASS' if value else 'FAIL'} {name}")
 
     catalog = json.loads((ROOT / "src/engineering_intelligence_framework/eif_mcp/catalog.json").read_text(encoding="utf-8"))
-    check("nine unique reader operations", len({x["name"] for x in catalog}) == len(catalog) == 9)
+    check("twelve unique reader operations", len({x["name"] for x in catalog}) == len(catalog) == 12)
     for tool in catalog:
         schema = tool["inputSchema"]
         Draft202012Validator.check_schema(schema)

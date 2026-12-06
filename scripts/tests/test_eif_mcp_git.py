@@ -162,6 +162,9 @@ def main():
             ("eif_doctor", {}), ("eif_session_validate", {"session_id": "demo"}),
             ("eif_session_resume_audit", {"session_id": "demo"}),
             ("eif_delivery_check", {"action": "package", "scope": "synthetic"}),
+            ("eif_workspace_status", {}),
+            ("eif_recent_session_reports", {}),
+            ("eif_packet_admission", {"packet": "demo"}),
         ]
         for driver in ("clean", "process", "smudge"):
             canary.write_text("from pathlib import Path\nimport sys\nPath(" + repr(str(marker)) + ").write_text('filter ran')\n" +
@@ -179,7 +182,7 @@ def main():
                         if name == "eif_session_resume_audit":
                             check(driver + " audit has typed refusal", value.is_error and value.structured_content.get("error", {}).get("code") == "source_unavailable")
                             check(driver + " audit has CLI fallback", "eifctl session resume-audit" in value.structured_content.get("error", {}).get("message", ""))
-                check(driver + " all nine readers preserve instance bytes", before == hashes(root))
+                check(driver + " all twelve readers preserve instance bytes", before == hashes(root))
                 marker.unlink(missing_ok=True)
 
         hooks = base / "hooks"

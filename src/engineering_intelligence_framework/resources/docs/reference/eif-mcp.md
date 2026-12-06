@@ -14,14 +14,14 @@ Download the wheel and the SDK constraints from the same release tag.
 In a virtual environment, install the wheel with the MCP extra:
 
 ```text
-python -m pip install -c constraints.txt "./engineering_intelligence_framework-0.2.9-py3-none-any.whl[mcp]"
+python -m pip install -c constraints.txt "./engineering_intelligence_framework-0.2.10-py3-none-any.whl[mcp]"
 eifctl mcp --help
 eifctl mcp serve --instance-path <explicit-instance-root>
 eifctl mcp serve --instance-path <explicit-instance-root> --self-test
 ```
 
-The [v0.2.9 release](https://github.com/mike-arbuzov365/engineering-intelligence-framework/releases/tag/v0.2.9)
-provides the wheel. Its [constraints file](https://github.com/mike-arbuzov365/engineering-intelligence-framework/blob/v0.2.9/integrations/eif-mcp/constraints.txt)
+The [v0.2.10 release](https://github.com/mike-arbuzov365/engineering-intelligence-framework/releases/tag/v0.2.10)
+provides the wheel. Its [constraints file](https://github.com/mike-arbuzov365/engineering-intelligence-framework/blob/v0.2.10/integrations/eif-mcp/constraints.txt)
 records the tested SDK, `mcp==2.1.1`. When installing from a checkout of the
 tag, the constraints file is under `integrations/eif-mcp/`. The extra admits
 `>=2.1.1,<3`, while other SDK versions require separate verification. Core EIF,
@@ -66,6 +66,19 @@ it does not call a model or prove any row in this canary table.
 | `eif_session_validate` | Named checkpoint validation |
 | `eif_session_resume_audit` | Identity, source and read-only Git comparison |
 | `eif_delivery_check` | Existing machine guard for design package/delivery |
+| `eif_workspace_status` | D-18 registered workspace projects, branches, worktrees and cleanliness |
+| `eif_recent_session_reports` | Bounded digest of recent `.session-context` reports and checkpoints |
+| `eif_packet_admission` | Sequential packet admission, handoff and permitted worktree state |
+
+`eif_workspace_status` resolves logical registrations from `.eif/projects.yaml`
+and machine-local locations from `.eif/local-state/project-locations.yaml` per
+D-18 without exposing absolute host paths or running Git hooks/filters.
+`eif_recent_session_reports` scans `.session-context/` within `days` (1..90,
+default 3) and `limit` (1..20, default 10), reading only the leading 8 KiB of
+each matched Markdown report or checkpoint. `eif_packet_admission` reuses
+`read_admission` and, when `target_worktree` is supplied, validates containment
+within permitted workspace roots before inspecting worktree cleanliness and
+`HEAD` alignment against `base_revision` and `current_revision`.
 
 Names are identifiers, never arbitrary paths. `artifact_get` accepts `skill`,
 `playbook`, `template` or `rule`; omit `section` to obtain heading slugs. A page
@@ -168,8 +181,11 @@ doctor output.
 Responses are limited to 24,576 UTF-8 bytes of serialized `CallToolResult`,
 including both copies of the data, with framing headroom; briefs have a 4,096
 byte hard limit and a 1,536 byte target. Search defaults to five results,
-maximum twenty, with excerpts capped at 240 characters. Reader `tools/list`
-is measured at 4,167 bytes against a 6,144 byte budget. Measurements use compact
+maximum twenty, with excerpts capped at 240 characters. Reader `tools/list` for all twelve tools
+is measured at 5,905 UTF-8 bytes against a 14,336 byte (14 KiB) budget.
+Isolated wheel `[mcp]` stdio verification and `--self-test` confirm all
+twelve read-only tools return compact structured JSON within the 24,576 byte
+response limit. Measurements use compact
 SDK serialization, not Python object sizes. No token or quality improvement
 claim follows from these byte counts.
 

@@ -12,7 +12,7 @@ from pathlib import Path
 def run(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="eifctl mcp", description="Optional instance-bound stdio reader (install the mcp extra).")
     sub = parser.add_subparsers(dest="command", required=True)
-    serve = sub.add_parser("serve", help="Serve nine read-only tools over stdio")
+    serve = sub.add_parser("serve", help="Serve twelve read-only tools over stdio")
     serve.add_argument("--instance-path", help="Explicit EIF root; overrides EIF_INSTANCE_PATH")
     serve.add_argument("--packets-root", default="planning/packets", help="Packet directory relative to the instance")
     serve.add_argument("--self-test", action="store_true", help="Check a child server with a real SDK stdio client")

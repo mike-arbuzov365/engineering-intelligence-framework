@@ -74,7 +74,7 @@ def main() -> int:
         check("extra pip check", run([str(python), "-m", "pip", "check"], cwd=root).returncode == 0)
         probe = run([str(eifctl), "mcp", "serve", "--instance-path", str(project), "--self-test"], cwd=root, timeout_s=60)
         value = json.loads(probe.stdout) if probe.returncode == 0 else {}
-        check("installed SDK stdio self-test with matching drift", probe.returncode == 0 and value.get("status") == "ok" and value.get("tools") == 9, probe.stdout + probe.stderr)
+        check("installed SDK stdio self-test with matching drift", probe.returncode == 0 and value.get("status") == "ok" and value.get("tools") == 12, probe.stdout + probe.stderr)
         check("installed stdio self-test exits without pipe shutdown errors",
               probe.returncode == 0 and not any(phrase in probe.stderr for phrase in (
                   "I/O operation on closed pipe", "Exception ignored in:", "Traceback (most recent call last)",

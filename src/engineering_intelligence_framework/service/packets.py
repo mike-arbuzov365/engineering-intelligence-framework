@@ -91,21 +91,10 @@ def _orchestration_mode(text: str) -> str | None:
     return data.get("orchestration_mode", "single_agent") if isinstance(data, dict) else None
 
 
-def packet_status(instance: Instance, packet: str | None = None, session: str | None = None) -> Result:
-    if session is not None:
-        identifier(session)
-        if packet is None:
-            raise ServiceError("validation_failed", "Select a packet when requesting a session handoff.")
-    root = instance.safe(instance.packets_root)
-    if not root.is_dir():
-        raise ServiceError("source_unavailable", "The packet directory is unavailable.")
-    if packet is None:
-        directories = []
-        for path in sorted(_entries(root, [MAX_PACKET_ENTRIES])):
-            instance.safe(path.relative_to(instance.root))
-            if path.is_dir():
-                directories.append(path.name)
-        return {"status": "ok", "data": {"packets": directories}}
+def _load_packet_state(
+    instance: Instance,
+    packet: str,
+) -> tuple[list[dict], dict[str, dict], str | None, str | None, str | None, str]:
     identifier(packet)
     folder = instance.safe(f"{instance.packets_root}/{packet}")
     if not folder.is_dir():
@@ -166,7 +155,26 @@ def packet_status(instance: Instance, packet: str | None = None, session: str | 
     # Preserve every observed launch file even when roadmap coverage is
     # incomplete or IDs are duplicated. Partial coverage cannot erase rows.
     ordered = sorted(sessions, key=lambda row: order.index(row["id"]) if row["id"] in order else len(order))
-    data = {"packet": packet, "sessions": ordered, "closeout": str(closeout), "next_session": next_session, "reason": reason}
+    return ordered, launches, mode, reason, next_session, str(closeout)
+
+
+def packet_status(instance: Instance, packet: str | None = None, session: str | None = None) -> Result:
+    if session is not None:
+        identifier(session)
+        if packet is None:
+            raise ServiceError("validation_failed", "Select a packet when requesting a session handoff.")
+    root = instance.safe(instance.packets_root)
+    if not root.is_dir():
+        raise ServiceError("source_unavailable", "The packet directory is unavailable.")
+    if packet is None:
+        directories = []
+        for path in sorted(_entries(root, [MAX_PACKET_ENTRIES])):
+            instance.safe(path.relative_to(instance.root))
+            if path.is_dir():
+                directories.append(path.name)
+        return {"status": "ok", "data": {"packets": directories}}
+    ordered, launches, mode, reason, next_session, closeout = _load_packet_state(instance, packet)
+    data = {"packet": packet, "sessions": ordered, "closeout": closeout, "next_session": next_session, "reason": reason}
     if mode == MODE:
         decision, handoff = read_admission(instance, packet, ordered, launches, reason, session)
         data["admission"] = decision

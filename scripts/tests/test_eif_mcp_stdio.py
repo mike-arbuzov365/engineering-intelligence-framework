@@ -42,7 +42,7 @@ def main() -> int:
         args = [*cmd[1:], "--instance-path", str(root)]
         params = StdioServerParameters(command=sys.executable, args=args, env=env)
         async with Client(params, read_timeout_seconds=20) as client:
-            check("stdio catalog", len((await client.list_tools()).tools) == 9)
+            check("stdio catalog", len((await client.list_tools()).tools) == 12)
             values = await asyncio.gather(client.call_tool("eif_capabilities", {}), client.call_tool("eif_packet_status", {"packet": "demo"}))
             check("simultaneous calls complete", all(v.structured_content.get("request_id") for v in values))
             for name in ("..", "/outside", "C:/outside", ".env", "credentials"):

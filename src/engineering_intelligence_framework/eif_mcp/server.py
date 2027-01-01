@@ -20,7 +20,7 @@ from mcp.server import MCPServer
 from mcp.types import CallToolResult, TextContent, Tool
 
 from ..service import Instance, ServiceError
-from ..service import operations
+from ..service import operations, workspace_tools
 from ..service.artifacts import artifact_get
 from ..service.packets import packet_status
 
@@ -77,8 +77,16 @@ class ReaderServer(MCPServer):
             result = operations.session_validate(self.instance, **arguments)
         elif name == "eif_session_resume_audit":
             result = operations.session_resume_audit(self.instance, **arguments)
-        else:
+        elif name == "eif_delivery_check":
             result = operations.delivery_check(self.instance, **arguments)
+        elif name == "eif_workspace_status":
+            result = workspace_tools.workspace_status(self.instance, **arguments)
+        elif name == "eif_recent_session_reports":
+            result = workspace_tools.recent_session_reports(self.instance, **arguments)
+        elif name == "eif_packet_admission":
+            result = workspace_tools.packet_admission(self.instance, **arguments)
+        else:
+            raise ServiceError("not_found", "The requested tool is not registered.")
         state = operations.drift(self.instance)
         result["data"].setdefault("drift", state)
         if state != "match":
@@ -154,6 +162,6 @@ async def self_test(root: Path, packets_root: str = "planning/packets") -> dict:
         tools = await client.list_tools()
         result = await client.call_tool("eif_capabilities", {})
         value = result.structured_content
-        if len(tools.tools) != 9 or not value or value.get("data", {}).get("mode") != "reader":
+        if len(tools.tools) != 12 or not value or value.get("data", {}).get("mode") != "reader":
             raise ServiceError("dependency_unavailable", "Stdio self-test did not return the reader identity.")
-        return {"self_test": "pass", "transport": "stdio", "mode": "reader", "tools": 9, "status": value["status"]}
+        return {"self_test": "pass", "transport": "stdio", "mode": "reader", "tools": 12, "status": value["status"]}

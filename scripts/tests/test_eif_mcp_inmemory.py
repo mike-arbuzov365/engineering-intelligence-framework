@@ -45,8 +45,8 @@ def main() -> int:
             async with Client(server) as client:
                 listed = await client.list_tools()
                 serialized = compact(listed.model_dump(by_alias=True, exclude_none=True))
-                check("catalog has nine tools", len(listed.tools) == 9)
-                check("catalog budget", len(serialized.encode()) <= 6144)
+                check("catalog has twelve tools", len(listed.tools) == 12)
+                check("catalog budget", len(serialized.encode()) <= 14336)
                 print(f"tools/list bytes={len(serialized.encode())}")
                 for tool in listed.tools:
                     annotations = tool.annotations.model_dump(by_alias=True, exclude_none=True)
@@ -58,6 +58,9 @@ def main() -> int:
                     ("eif_doctor", {"detail": True}), ("eif_session_validate", {"session_id": "demo"}),
                     ("eif_session_resume_audit", {"session_id": "demo"}),
                     ("eif_delivery_check", {"action": "package", "scope": "synthetic"}),
+                    ("eif_workspace_status", {}),
+                    ("eif_recent_session_reports", {}),
+                    ("eif_packet_admission", {"packet": "demo"}),
                 ]
                 results = {}
                 for name, args in requests:
